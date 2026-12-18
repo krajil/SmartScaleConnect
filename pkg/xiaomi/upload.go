@@ -3,6 +3,7 @@ package xiaomi
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"math"
 
 	"github.com/AlexxIT/SmartScaleConnect/pkg/core"
@@ -83,9 +84,11 @@ func (c *Client) AddWeights(weights []*core.Weight) error {
 			return err
 		}
 
-		if _, err = c.Request(baseURL, "/app/v1/data/up_fitness_data", string(params), nil); err != nil {
+		res, err := c.Request(baseURL, "/app/v1/data/up_fitness_data", string(params), nil)
+		if err != nil {
 			return err
 		}
+		log.Printf("mifitness: uploaded %d weighings, server response: %s\n", n, res)
 
 		weights = weights[n:]
 	}

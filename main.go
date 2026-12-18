@@ -142,6 +142,9 @@ func process(data []byte) error {
 		From any               `yaml:"from"`
 		To   string            `yaml:"to"`
 		Expr map[string]string `yaml:"expr"`
+
+		// Incremental loads only data since the last successful sync (minus some overlap)
+		Incremental bool `yaml:"incremental"`
 	}
 	if err := yaml.Unmarshal(data, &syncs); err != nil {
 		return err
@@ -150,6 +153,12 @@ func process(data []byte) error {
 	for name, v := range syncs {
 		if v.From == "" || v.To == "" {
 			continue
+		}
+
+		started := time.Now()
+		internal.Since = time.Time{}
+		if v.Incremental {
+			internal.Since = internal.LastSync(name)
 		}
 
 		weights, err := internal.GetWeights(v.From)
@@ -170,7 +179,13 @@ func process(data []byte) error {
 			continue
 		}
 
-		log.Printf("%s: OK\n", name)
+		if v.Incremental {
+			if err = internal.SaveSync(name, started); err != nil {
+				log.Printf("%s: save state error: %v\n", name, err)
+			}
+		}
+
+		log.Printf("%s: OK (%d weighings loaded)\n", name, len(weights))
 	}
 
 	return nil

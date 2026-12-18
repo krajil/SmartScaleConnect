@@ -295,6 +295,17 @@ sync_xiaomihome_mifitness:
   to: mifitness {username} {password} de
 ```
 
+**Incremental sync.** Add `incremental: true` to load only data since the last successful sync (with 2 days of overlap). The first run loads all data. The last sync time is saved in `scaleconnect_state.json`. Weighings with the same time that already exist in the destination are skipped, so overlaps don't create duplicates.
+
+```yaml
+sync_xiaomihome_mifitness:
+  from: xiaomihome {username} {password} de yunmai.scales.ms104
+  to: mifitness {username} {password} de
+  incremental: true
+```
+
+**Login verification.** If Xiaomi asks for a code sent by email, the app asks for it in the terminal on the first run. The login is then saved in `scaleconnect.json`.
+
 ### From: My TANINA
 
 On Tanita servers, the weighing time is stored with an unknown time zone and may be incorrect.

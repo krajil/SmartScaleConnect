@@ -18,10 +18,20 @@ import (
 	"github.com/AlexxIT/SmartScaleConnect/pkg/xiaomi"
 )
 
+// Since limits loading to data after this time (zero - all data).
+// Used for incremental syncs.
+var Since time.Time
+
 func GetWeights(from any) ([]*core.Weight, error) {
 	switch from.(type) {
 	case string:
-		return getWeights(from.(string))
+		weights, err := getWeights(from.(string))
+		if err != nil || Since.IsZero() {
+			return weights, err
+		}
+		return slices.DeleteFunc(weights, func(w *core.Weight) bool {
+			return w.Date.Before(Since)
+		}), nil
 
 	case map[string]any:
 		data, err := json.Marshal(from)

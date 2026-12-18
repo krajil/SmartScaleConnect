@@ -20,7 +20,8 @@ type Client struct {
 	ssecurity []byte // for encryption
 	passToken string
 
-	region string // Mi Fitness region for uploads
+	region string    // Mi Fitness region for uploads
+	since  time.Time // load only data after this time (zero - all data)
 }
 
 func NewClient(app string) *Client {
@@ -38,7 +39,7 @@ func (c *Client) getAllWeights(region string) ([]*core.Weight, error) {
 	var weights []*core.Weight
 
 	ts := time.Now().Add(24 * time.Hour).Unix()
-	params := fmt.Sprintf(`{"start_time":1,"end_time":%d,"key":"weight"}`, ts)
+	params := fmt.Sprintf(`{"start_time":%d,"end_time":%d,"key":"weight"}`, c.startTime(), ts)
 
 	for {
 		// this request depends on user region
@@ -164,7 +165,7 @@ func (c *Client) getAllWeights(region string) ([]*core.Weight, error) {
 			break
 		}
 
-		params = fmt.Sprintf(`{"start_time":1,"end_time":%d,"key":"weight","next_key":%q}`, ts, res1.NextKey)
+		params = fmt.Sprintf(`{"start_time":%d,"end_time":%d,"key":"weight","next_key":%q}`, c.startTime(), ts, res1.NextKey)
 	}
 
 	return weights, nil
@@ -240,6 +241,7 @@ func (c *Client) GetFilterWeights(filter string) ([]*core.Weight, error) {
 		if ts, err = unmarshalScaleData(data, &weights); err != nil {
 			return nil, err
 		}
+		ts = c.nextPage(ts)
 	}
 
 	return weights, nil
@@ -270,6 +272,7 @@ func (c *Client) GetModelWeights(region, model string) ([]*core.Weight, error) {
 			if ts, err = unmarshalScaleData(data, &weights); err != nil {
 				return nil, err
 			}
+			ts = c.nextPage(ts)
 		}
 	case "de", "i2", "ru", "sg", "us":
 		for ts := time.Now().UnixMilli(); ts > 0; {
@@ -292,6 +295,7 @@ func (c *Client) GetModelWeights(region, model string) ([]*core.Weight, error) {
 			if ts, err = unmarshalScaleData(data, &weights); err != nil {
 				return nil, err
 			}
+			ts = c.nextPage(ts)
 		}
 	default:
 		return nil, errors.New("xiaomi: unsupported region: " + region)
@@ -634,4 +638,24 @@ func parseAnyFloat(v any) float32 {
 		return float32(v.(float64))
 	}
 	return 0
+}
+
+// SetSince limits loading to data after this time. Zero time loads all data.
+func (c *Client) SetSince(since time.Time) {
+	c.since = since
+}
+
+func (c *Client) startTime() int64 {
+	if c.since.IsZero() {
+		return 1
+	}
+	return c.since.Unix()
+}
+
+// nextPage stops paging (newest to oldest) when the page is older than since
+func (c *Client) nextPage(ts int64) int64 {
+	if !c.since.IsZero() && ts < c.since.UnixMilli() {
+		return 0
+	}
+	return ts
 }

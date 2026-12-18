@@ -18,10 +18,20 @@ import (
 	"github.com/AlexxIT/SmartScaleConnect/pkg/xiaomi"
 )
 
+// Since limits loading to data after this time (zero - all data).
+// Used for incremental syncs.
+var Since time.Time
+
 func GetWeights(from any) ([]*core.Weight, error) {
 	switch from.(type) {
 	case string:
-		return getWeights(from.(string))
+		weights, err := getWeights(from.(string))
+		if err != nil || Since.IsZero() {
+			return weights, err
+		}
+		return slices.DeleteFunc(weights, func(w *core.Weight) bool {
+			return w.Date.Before(Since)
+		}), nil
 
 	case map[string]any:
 		data, err := json.Marshal(from)
@@ -119,6 +129,21 @@ func SetWeights(config string, src []*core.Weight) error {
 		return writeFile(config, src)
 
 	case AccGarmin, AccZeppXiaomi:
+		return appendAccount(config, src)
+
+	case AccMiFitness, AccXiaomi:
+		acc, err := GetAccount(fields)
+		if err != nil {
+			return err
+		}
+		region := ""
+		if len(fields) >= 4 {
+			if xiaomi.MiFitnessURL(fields[3]) == "" {
+				return errors.New("mifitness: upload needs a region, not a scale model: " + fields[3])
+			}
+			region = fields[3]
+		}
+		acc.(*xiaomi.Client).SetRegion(region)
 		return appendAccount(config, src)
 
 	case "json/latest":

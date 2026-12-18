@@ -12,3 +12,9 @@ scaleconnect_win*
 0_test.go
 
 .DS_Store
+
+# local runner files (may hold credentials or tokens)
+scaleconnect_state.json
+my-login.txt
+results/
+.config-*.yaml

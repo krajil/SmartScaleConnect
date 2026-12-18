@@ -33,16 +33,18 @@ func GetAccount(fields []string) (core.Account, error) {
 	}
 
 	key := fields[0] + ":" + fields[1]
-	if account, ok := accounts[key]; ok {
-		return account, nil
+	account, ok := accounts[key]
+	if !ok {
+		var err error
+		if account, err = getAccount(fields, key); err != nil {
+			return nil, err
+		}
+		accounts[key] = account
 	}
 
-	account, err := getAccount(fields, key)
-	if err != nil {
-		return nil, err
+	if acc, ok := account.(core.AccountWithSince); ok {
+		acc.SetSince(Since)
 	}
-
-	accounts[key] = account
 
 	return account, nil
 }

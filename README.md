@@ -5,7 +5,7 @@ Application for synchronizing smart scale data between different ecosystems.
 **Features:**
 
 - Load data from [Garmin], [Home Assistant], [Mi Fitness], [My TANITA], [Picooc], [Xiaomi Home], [Zepp Life], [CSV], [JSON]
-- Save data to [Garmin], [Home Assistant], [Zepp Life], [CSV], [JSON]
+- Save data to [Garmin], [Home Assistant], [Mi Fitness], [Zepp Life], [CSV], [JSON]
 - Support params: `Weight`, `BMI`, `Body Fat`, `Body Water`, `Bone Mass`, `Metabolic Age`, `Muscle Mass`, `Physique Rating`, `ProteinMass`, `Visceral Fat`, `Basal Metabolism`, `Heart Rate`, `Skeletal Muscle Mass`
 - Support multiple users data
 - Support scripting language 
@@ -37,6 +37,7 @@ Application for synchronizing smart scale data between different ecosystems.
     * [From: Xiaomi Home](#from-xiaomi-home)
     * [From: Zepp Life](#from-zepp-life)
     * [To: Zepp Life](#to-zepp-life)
+    * [To: Mi Fitness](#to-mi-fitness)
     * [From: My TANINA](#from-my-tanina)
     * [From: Picooc](#from-picooc)
     * [From: Fitbit](#from-fitbit)
@@ -276,6 +277,34 @@ sync_zepp:
     Height: 172
   to: zepp/xiaomi {username} {password}
 ```
+
+### To: Mi Fitness
+
+You can upload data to [Mi Fitness] as manually added weighings.
+
+**Limitations:**
+
+- Experimental. Only adding new weighings is supported. Changing or deleting existing records is not supported yet.
+- Body composition values are sent, but it is not confirmed that the app shows them for manual records.
+
+**Example.** Send data from Xiaomi Home to Mi Fitness (Europe region):
+
+```yaml
+sync_xiaomihome_mifitness:
+  from: xiaomihome {username} {password} de yunmai.scales.ms104
+  to: mifitness {username} {password} de
+```
+
+**Incremental sync.** Add `incremental: true` to load only data since the last successful sync (with 2 days of overlap). The first run loads all data. The last sync time is saved in `scaleconnect_state.json`. Weighings with the same time that already exist in the destination are skipped, so overlaps don't create duplicates.
+
+```yaml
+sync_xiaomihome_mifitness:
+  from: xiaomihome {username} {password} de yunmai.scales.ms104
+  to: mifitness {username} {password} de
+  incremental: true
+```
+
+**Login verification.** If Xiaomi asks for a code sent by email, the app asks for it in the terminal on the first run. The login is then saved in `scaleconnect.json`.
 
 ### From: My TANINA
 

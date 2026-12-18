@@ -121,6 +121,21 @@ func SetWeights(config string, src []*core.Weight) error {
 	case AccGarmin, AccZeppXiaomi:
 		return appendAccount(config, src)
 
+	case AccMiFitness, AccXiaomi:
+		acc, err := GetAccount(fields)
+		if err != nil {
+			return err
+		}
+		region := ""
+		if len(fields) >= 4 {
+			if xiaomi.MiFitnessURL(fields[3]) == "" {
+				return errors.New("mifitness: upload needs a region, not a scale model: " + fields[3])
+			}
+			region = fields[3]
+		}
+		acc.(*xiaomi.Client).SetRegion(region)
+		return appendAccount(config, src)
+
 	case "json/latest":
 		return postLatest(config, src)
 

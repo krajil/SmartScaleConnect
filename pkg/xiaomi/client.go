@@ -19,6 +19,8 @@ type Client struct {
 	userID    int64  // for some requests
 	ssecurity []byte // for encryption
 	passToken string
+
+	region string // Mi Fitness region for uploads
 }
 
 func NewClient(app string) *Client {

@@ -145,6 +145,9 @@ func process(data []byte) error {
 
 		// Incremental loads only data since the last successful sync (minus some overlap)
 		Incremental bool `yaml:"incremental"`
+
+		// SkipNear skips weighings close in time to one already in the destination (e.g. 30m)
+		SkipNear string `yaml:"skip_near"`
 	}
 	if err := yaml.Unmarshal(data, &syncs); err != nil {
 		return err
@@ -157,6 +160,15 @@ func process(data []byte) error {
 
 		started := time.Now()
 		internal.Since = time.Time{}
+		internal.SkipNear = 0
+		if v.SkipNear != "" {
+			d, err := time.ParseDuration(v.SkipNear)
+			if err != nil {
+				log.Printf("%s: wrong skip_near: %v\n", name, err)
+				continue
+			}
+			internal.SkipNear = d
+		}
 		if v.Incremental {
 			internal.Since = internal.LastSync(name)
 		}

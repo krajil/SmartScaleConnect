@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"slices"
@@ -21,6 +22,11 @@ import (
 // Since limits loading to data after this time (zero - all data).
 // Used for incremental syncs.
 var Since time.Time
+
+// SkipNear skips new weighings that are this close to one already in the
+// destination account (zero - only exact time matches count as duplicates).
+// Useful when importing history from another app that has a copy of the same weighings.
+var SkipNear time.Duration
 
 func GetWeights(from any) ([]*core.Weight, error) {
 	switch from.(type) {
@@ -268,7 +274,7 @@ func appendAccount(config string, src []*core.Weight) error {
 				// skip
 			}
 		} else {
-			if s.Weight > 0 {
+			if s.Weight > 0 && !hasNear(dst, s) {
 				add = append(add, s) // add
 			} else {
 				// skip
@@ -356,4 +362,18 @@ func writeToStdout(format string, src []*core.Weight) error {
 	} else {
 		return json.NewEncoder(os.Stdout).Encode(dst)
 	}
+}
+
+func hasNear(dst []*core.Weight, s *core.Weight) bool {
+	if SkipNear <= 0 {
+		return false
+	}
+	for _, d := range dst {
+		if diff := s.Date.Sub(d.Date); diff <= SkipNear && diff >= -SkipNear {
+			log.Printf("skip %s: already have a weighing at %s\n",
+				s.Date.Format(time.DateTime), d.Date.Format(time.DateTime))
+			return true
+		}
+	}
+	return false
 }

@@ -304,6 +304,8 @@ sync_xiaomihome_mifitness:
   incremental: true
 ```
 
+**Skip near duplicates.** Add `skip_near: 30m` to skip weighings that are within 30 minutes of one already in the destination account. Useful when importing history from another app (for example a Samsung Health export converted to CSV) that already holds copies of the same weighings with slightly different times.
+
 **Login verification.** If Xiaomi asks for a code sent by email, the app asks for it in the terminal on the first run. The login is then saved in `scaleconnect.json`.
 
 ### From: My TANINA

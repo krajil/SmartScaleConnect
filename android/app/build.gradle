@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The release key is not in the repository. Without it, build the debug version.
+def keyFile = System.getenv('SCALESYNC_KEYSTORE')
+
+android {
+    namespace 'io.github.krajil.scalesync'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.krajil.scalesync'
+        minSdk 28
+        targetSdk 34
+        versionCode 1
+        versionName '0.1'
+    }
+
+    signingConfigs {
+        if (keyFile) {
+            release {
+                storeFile file(keyFile)
+                storePassword System.getenv('SCALESYNC_KEYSTORE_PASSWORD')
+                keyAlias 'scalesync'
+                keyPassword System.getenv('SCALESYNC_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyFile) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

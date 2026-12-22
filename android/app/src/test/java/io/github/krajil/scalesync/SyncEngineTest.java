@@ -8,12 +8,17 @@ import static org.junit.Assert.assertTrue;
 import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
+@RunWith(RobolectricTestRunner.class) // for the real Android JSON classes
+@Config(sdk = 34)
 public class SyncEngineTest {
     private static final long NOW = 1_800_000_000L;
     private static final long HOUR = 3600, DAY = 24 * HOUR;

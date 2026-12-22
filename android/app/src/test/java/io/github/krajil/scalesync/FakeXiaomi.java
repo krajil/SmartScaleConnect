@@ -1,6 +1,7 @@
 package io.github.krajil.scalesync;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
@@ -27,18 +28,27 @@ class FakeXiaomi implements Http.Transport {
     final List<JSONObject> fitness = new ArrayList<>();
     final List<JSONObject> homeRequests = new ArrayList<>();
 
-    void addScale(long time, Object weight) {
+    void addScale(long time, Object weight) throws JSONException {
         String data = new JSONObject().put("weight", weight).put("bmi", 23.4).put("heartRate", 70).toString();
         scale.put(new JSONObject().put("fromSource", 1).put("createTime", time * 1000 + 123).put("data", data));
     }
 
-    void addFitness(long time, String sid) {
+    void addFitness(long time, String sid) throws JSONException {
         fitness.add(new JSONObject().put("sid", sid).put("key", "weight").put("time", time).put("value", "{}"));
     }
 
     @Override
     public Http.Response exchange(String method, String url, Map<String, String> headers, byte[] body)
             throws IOException {
+        try {
+            return answer(url, headers, body);
+        } catch (JSONException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private Http.Response answer(String url, Map<String, String> headers, byte[] body)
+            throws IOException, JSONException {
         if (offline) throw new IOException("offline");
         URI uri = URI.create(url);
         String cookie = headers.getOrDefault("Cookie", "");
@@ -91,14 +101,14 @@ class FakeXiaomi implements Http.Transport {
     }
 
     /** Xiaomi hands out a new token on every login and forgets the old one. */
-    private Http.Response login() {
+    private Http.Response login() throws JSONException {
         tokenNumber++;
         return json(new JSONObject().put("code", 0).put("userId", 42).put("passToken", "pass" + tokenNumber)
                 .put("ssecurity", Base64.getEncoder().encodeToString(SSECURITY))
                 .put("location", "https://sts.api.io.mi.com/sts?d=1"));
     }
 
-    private Http.Response api(Map<String, String> form, String cookie, String path) {
+    private Http.Response api(Map<String, String> form, String cookie, String path) throws JSONException {
         check(cookie.equals("serviceToken=st; userId=42"), "api cookies: " + cookie);
         byte[] key = XiaomiCrypto.signedNonce(SSECURITY, Base64.getDecoder().decode(form.get("_nonce")));
         check(form.get("signature").equals(

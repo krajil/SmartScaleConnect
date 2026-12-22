@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="24dp">
+
+        <LinearLayout
+            android:id="@+id/login_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Your Xiaomi login"
+                android:textSize="22sp" />
+
+            <TextView
+                style="@style/Label"
+                android:text="It stays on this phone, encrypted, and goes only to Xiaomi. Use the account you have in Xiaomi Home and Mi Fitness." />
+
+            <EditText
+                android:id="@+id/user"
+                style="@style/Field"
+                android:layout_marginTop="16dp"
+                android:autofillHints="username"
+                android:hint="Email, phone number or Xiaomi ID"
+                android:inputType="textEmailAddress" />
+
+            <EditText
+                android:id="@+id/password"
+                style="@style/Field"
+                android:autofillHints="password"
+                android:hint="Password"
+                android:inputType="textPassword" />
+
+            <TextView
+                style="@style/Label"
+                android:labelFor="@id/region"
+                android:text="Region in Xiaomi Home and Mi Fitness" />
+
+            <Spinner
+                android:id="@+id/region"
+                style="@style/Field" />
+
+            <TextView
+                style="@style/Label"
+                android:labelFor="@id/model"
+                android:text="Scale model (this is the Xiaomi S400)" />
+
+            <EditText
+                android:id="@+id/model"
+                style="@style/Field"
+                android:importantForAutofill="no"
+                android:inputType="textNoSuggestions|textVisiblePassword" />
+
+            <Button
+                android:id="@+id/save"
+                style="@style/BigButton"
+                android:text="Save" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/sync_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Xiaomi Home to Mi Fitness"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/last_sync"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/sync"
+                style="@style/BigButton"
+                android:text="Sync" />
+
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp" />
+
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:accessibilityLiveRegion="polite"
+                android:textIsSelectable="true"
+                android:textSize="16sp" />
+
+            <LinearLayout
+                android:id="@+id/code_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center_vertical">
+
+                    <EditText
+                        android:id="@+id/code"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Code from the email"
+                        android:imeOptions="actionDone"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:minHeight="48dp"
+                        android:textSize="22sp" />
+
+                    <Button
+                        android:id="@+id/paste"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Paste" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/send_code"
+                    style="@style/BigButton"
+                    android:text="Continue" />
+
+                <Button
+                    android:id="@+id/new_code"
+                    style="@style/LinkButton"
+                    android:text="Send me a new code" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/edit_login"
+                style="@style/LinkButton"
+                android:layout_marginTop="24dp"
+                android:text="Change login" />
+        </LinearLayout>
+    </FrameLayout>
+</ScrollView>
